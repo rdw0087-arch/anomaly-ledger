@@ -11,7 +11,7 @@ export function dbConfigured(): boolean {
 /** Public-read path via Supabase PostgREST (anon key, RLS public-read, schema anomaly_ledger).
  * Lets a hosted deployment serve live data with only NEXT_PUBLIC_* env vars — no DB password needed for reads. */
 export async function getDocumentsViaRest(): Promise<Doc[] | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL; const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY;
   if (!url || !anon || url.includes("example.supabase.co") || anon.length < 20) return null;
   try {
     const res = await fetch(`${url}/rest/v1/Document?select=id,title,publisher,canonicalUrl,publishedAt,retrievedAt,language,jurisdiction,tier,contentHash,citationLocator,summary&order=publishedAt.desc&limit=200`, { headers: { apikey: anon, Authorization: `Bearer ${anon}`, "Accept-Profile": "anomaly_ledger" }, signal: AbortSignal.timeout(8000) });
