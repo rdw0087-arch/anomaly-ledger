@@ -1,5 +1,10 @@
 # HANDOFF — Anomaly Ledger v0.1.0-scaffold
 
+## Live provider proof + pythia schema packet (2026-12-01, Claude-sequence, Dean-approved)
+- LIVE PROVIDERS (via Muse's connector routes, keys never extracted): Exa search HTTP 200 — top result the real AARO FY24 Consolidated Annual Report on UAP (media.defense.gov PDF, author OSD); TinyFish search HTTP 200 — found the FY25 AARO report on aaro.mil; Firecrawl scrape of aaro.mil returned clean main content.
+- ROUND-TRIP PROVEN: the real Exa FY24 record (7,498 chars of report highlights) was fed through the app's own persistDocuments into a real Postgres: inserted=1, repeat=unchanged, changed content=updated, DB row verified with 2 DocumentVersions.
+- PYTHIA SCHEMA PACKET READY: supabase/anomaly_ledger_bootstrap.sql (schema + service_role grants + anon/authenticated SELECT + default privileges) and docs/PYTHIA_SCHEMA_DEPLOY.md (Dean's 2 dashboard steps, env shapes with connection_limit=3 co-tenancy cap, migrate/RLS/seed commands, verification queries, rollback). Remaining: Dean's dashboard steps, then migrate/seed, then Netlify.
+
 ## Postgres wire-up (2026-12-01, Dean "Go")
 - Pages and APIs now read Postgres via Prisma (`src/lib/records.ts`): home, search, timeline, briefs, /api/search, /api/briefs, /api/health — all force-dynamic, DB-first with synthetic fallback when no database is configured/reachable (fallback is labelled in the UI and API `source` field).
 - Ingestion persists: `persistDocuments` upserts by canonicalUrl; a changed contentHash writes a new DocumentVersion (proven: insert=1, repeat=unchanged, changed=updated).
