@@ -1,5 +1,12 @@
 # HANDOFF — Anomaly Ledger v0.1.0-scaffold
 
+## Postgres wire-up (2026-12-01, Dean "Go")
+- Pages and APIs now read Postgres via Prisma (`src/lib/records.ts`): home, search, timeline, briefs, /api/search, /api/briefs, /api/health — all force-dynamic, DB-first with synthetic fallback when no database is configured/reachable (fallback is labelled in the UI and API `source` field).
+- Ingestion persists: `persistDocuments` upserts by canonicalUrl; a changed contentHash writes a new DocumentVersion (proven: insert=1, repeat=unchanged, changed=updated).
+- Seed now writes Sources AND synthetic Documents.
+- END-TO-END PROOF (local, 2026-12-01): real Postgres (PGlite over the wire protocol on this VM — no local pg/docker and hosted Supabase is at its Free 2-active ceiling) → `prisma migrate deploy` applied → seed wrote 17 sources + 3 documents → production server returned `records: "database"` from /api/health, `source: "database"` from /api/search and /api/briefs, and "Postgres (live)" on the home page. Note: PGlite is single-session, so its test URL needed `pgbouncer=true&connection_limit=1` (the same setting Supabase's transaction pooler requires); a normal multi-connection Postgres does not.
+- STILL OPEN for hosted production: a Supabase project for Anomaly Ledger (Free ceiling: musicforge-rights-protocol + pythia are the 2 active projects — creating a third needs pausing one, a dedicated schema in an existing project, or Pro), Netlify deploy, and live provider keys.
+
 ## Claude review adoption (2026-12-01, Dean-approved)
 Claude (sonnet-4-6) returned NO-GO on "production-ready"; Dean adopted fixes 2-5 + relabel:
 - (2) Corroboration fixed: dedupe by contentHash, one unit per publisher, shared wireSource counts once; regression tests for wire copy (50 outlets = 1 unit), same-publisher corrections, and shared wire source.

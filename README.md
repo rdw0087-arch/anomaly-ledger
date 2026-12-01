@@ -1,6 +1,6 @@
 # Anomaly Ledger
 
-> **Status: v0.1.0-scaffold** (relabelled 2026-12-01 on Claude's review, adopted by Dean). The scaffold builds, tests, and passes CI; it is **not** production-ready until the pages read Postgres, a Supabase project is provisioned and seeded, and the app is deployed. See HANDOFF.md.
+> **Status: v0.1.0-scaffold** (relabelled 2026-12-01 on Claude's review, adopted by Dean). The scaffold builds, tests, and passes CI; Pages now read Postgres (DB-first, synthetic fallback); it is **not** production-ready until a hosted Supabase project is provisioned and seeded and the app is deployed. See HANDOFF.md.
 
 Evidence-first global intelligence platform for government UAP/UFO records, declassified files, official reports, hearings, legislation, testimony, whistleblower claims, scientific research, and credible journalism — with corrections, contradictions, and source changes surfaced, never buried.
 
