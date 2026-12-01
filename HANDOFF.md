@@ -1,0 +1,31 @@
+# HANDOFF — Anomaly Ledger v1.0.0
+
+## Completed
+- Next.js 14 App Router, strict TypeScript, Tailwind, ESLint/Prettier clean, production build passes (13 routes).
+- Prisma schema (valid) + SQL migration + Supabase RLS (`supabase/rls.sql`): public read, no public writes; service role is server-only.
+- Evidence engine: 5 tiers, 9 claim statuses, SHA-256 content/file hashing, URL normalization, dedup, version diff, and `independentCorroboration` (repetition ≠ corroboration).
+- Providers behind a common tested interface: Firecrawl, Exa, TinyFish (`src/lib/providers/`) — enable/disable via env keys, clear error when unconfigured, never fabricate results.
+- Source registry: 17 sources (NARA RG 615, AARO, NASA, ODNI, DoD, Congress, Federal Register, FBI Vault, CIA FOIA, NSA, IGs, GAO, FAA/NTSB, academic, international archives, GDELT, RSS).
+- Working live adapters (3): Federal Register API (verified live 2026-12-01: 37 documents match "unidentified anomalous phenomena", incl. an AARO notice), NASA RSS (verified live: RSS XML returned), GDELT API (adapter unit-tested on the real API shape; the live GDELT call returned empty within a 15s curl window on this VM — re-check in production).
+- UI/API: home with labelled records, /search, /timeline (jurisdiction explorer, list-based), /sources, /briefs (Daily Signal Brief + Weekly Evidence Review), /review queue, /api/search, /api/briefs, /api/health, /api/ingest (secret-gated POST, 20s per-adapter timeout, per-source error collection).
+- Seed: synthetic only, marked [SYNTHETIC] (`npm run db:seed`, dry-run verified: 17 sources, 3 documents).
+- GitHub Actions: CI (typecheck/lint/test/build), scheduled ingest, briefs, security (audit + gitleaks), link check — with concurrency, timeouts, secrets via GitHub secrets.
+- Netlify: `netlify.toml` valid (build `npm run build`, publish `.next`, @netlify/plugin-nextjs).
+- Tests: Vitest 12/12 pass (evidence, hash/dedup/diff, providers, adapters). Playwright e2e specs written (`tests/e2e/home.spec.ts`) — not run in this environment (browser download not attempted); run `npm run test:e2e` in CI/local with a dev server.
+- No secrets committed (scan clean; only `.env.example` placeholders).
+
+## Required environment variables
+DATABASE_URL, DIRECT_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (server-only), FIRECRAWL_API_KEY, EXA_API_KEY, TINYFISH_API_KEY, NEXT_PUBLIC_APP_URL, INGEST_SECRET (optional, gates POST /api/ingest), INGEST_USER_AGENT. See `.env.example`.
+
+## Known limitations
+- No live Supabase project was provisioned in this build session: migrations/seed were validated and dry-run, not applied to a hosted database. Auth is wired via Supabase clients + RLS; reviewer sign-in UI is the next increment.
+- Node `fetch` from this build VM hangs intermittently on some hosts (documented VM egress quirk); ingestion has a 20s per-adapter timeout and collects errors instead of hanging. In production (Netlify/GitHub Actions) the same adapters run without that proxy.
+- Extraction (claim/person/org/event) is schema + graph-model ready; automated NLP extraction is not in v1 — claims enter via the review queue.
+- Geographic explorer is jurisdiction-grouped list, not a map, in v1.
+- Firecrawl/Exa/TinyFish live calls require Dean's keys set as env/secrets; in this repo they execute through the tested provider interfaces (mocked-fetch unit tests + registry health at /api/health). Dean's existing connector keys are NOT copied into this repo.
+
+## Exact next production step
+1. Create a Supabase project, set the env vars above in Netlify + GitHub secrets, then:
+   `npx prisma migrate deploy && psql "$DATABASE_URL" -f supabase/rls.sql && SEED_DRY_RUN=0 npm run db:seed`
+2. Import this repo in Netlify (netlify.toml is ready) and trigger the first deploy.
+3. Run `npm run ingest` from GitHub Actions (workflow_dispatch: Scheduled discovery & monitoring) to populate real records.

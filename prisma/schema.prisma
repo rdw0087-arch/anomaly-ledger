@@ -1,0 +1,177 @@
+// Anomaly Ledger — Supabase PostgreSQL via Prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EvidenceTier {
+  PRIMARY_OFFICIAL_RECORD
+  DIRECT_STATEMENT_OR_TESTIMONY
+  CREDIBLE_SECONDARY_REPORTING
+  UNVERIFIED_PUBLIC_CLAIM
+  COMMENTARY_OR_SPECULATION
+}
+
+enum ClaimStatus {
+  DOCUMENTED
+  CORROBORATED
+  PARTIALLY_CORROBORATED
+  CONTESTED
+  UNVERIFIED
+  REFUTED
+  RETRACTED
+  INCONCLUSIVE
+  SUPERSEDED
+}
+
+enum RecordKind {
+  DOCUMENT
+  STATEMENT
+  TESTIMONY
+  CLAIM
+  REPORT
+  DATASET
+  ARTICLE
+  CORRECTION
+}
+
+model Source {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  name          String
+  publisher     String
+  baseUrl       String
+  jurisdiction  String       @default("US")
+  language      String       @default("en")
+  tier          EvidenceTier
+  adapter       String
+  enabled       Boolean      @default(true)
+  reliability   Float        @default(0.5)
+  healthStatus  String       @default("unknown")
+  lastCheckedAt DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  documents     Document[]
+}
+
+model Document {
+  id              String           @id @default(cuid())
+  canonicalUrl    String           @unique
+  title           String
+  publisher       String
+  publishedAt     DateTime?
+  retrievedAt     DateTime         @default(now())
+  language        String           @default("en")
+  jurisdiction    String           @default("US")
+  tier            EvidenceTier
+  kind            RecordKind       @default(DOCUMENT)
+  contentHash     String
+  fileHash        String?
+  citationLocator String?
+  parserVersion   String           @default("1.0.0")
+  content         String?
+  summary         String?
+  sourceId        String?
+  source          Source?          @relation(fields: [sourceId], references: [id])
+  versions        DocumentVersion[]
+  claims          Claim[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([contentHash])
+  @@index([publishedAt])
+}
+
+model DocumentVersion {
+  id            String   @id @default(cuid())
+  documentId    String
+  document      Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version       Int
+  contentHash   String
+  content       String?
+  changeSummary String?
+  retrievedAt   DateTime @default(now())
+
+  @@unique([documentId, version])
+}
+
+model Claim {
+  id         String      @id @default(cuid())
+  text       String
+  status     ClaimStatus @default(UNVERIFIED)
+  documentId String?
+  document   Document?   @relation(fields: [documentId], references: [id])
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  edgesFrom  EvidenceEdge[] @relation("from")
+  edgesTo    EvidenceEdge[] @relation("to")
+}
+
+model Person {
+  id   String @id @default(cuid())
+  name String @unique
+  role String?
+  bio  String?
+}
+
+model Organization {
+  id   String @id @default(cuid())
+  name String @unique
+  kind String?
+}
+
+model Event {
+  id         String    @id @default(cuid())
+  title      String
+  occurredAt DateTime?
+  location   String?
+  summary    String?
+}
+
+model EvidenceEdge {
+  id          String @id @default(cuid())
+  relation    String
+  fromClaimId String
+  toClaimId   String
+  fromClaim   Claim  @relation("from", fields: [fromClaimId], references: [id], onDelete: Cascade)
+  toClaim     Claim  @relation("to", fields: [toClaimId], references: [id], onDelete: Cascade)
+  note        String?
+}
+
+model ReviewItem {
+  id         String   @id @default(cuid())
+  documentId String?
+  reason     String
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    Json?
+  createdAt DateTime @default(now())
+}
+
+model SavedSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String
+  createdAt DateTime @default(now())
+}
+
+model Brief {
+  id          String   @id @default(cuid())
+  kind        String
+  title       String
+  body        String
+  generatedAt DateTime @default(now())
+}

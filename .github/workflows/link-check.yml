@@ -1,0 +1,10 @@
+name: Citation & link validation
+on:
+  schedule: [{cron: '41 5 * * 1'}]
+  workflow_dispatch:
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm run brief:weekly

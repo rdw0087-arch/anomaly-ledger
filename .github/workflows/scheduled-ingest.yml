@@ -1,0 +1,16 @@
+name: Scheduled discovery & monitoring
+on:
+  schedule: [{cron: '17 6 * * *'}]
+  workflow_dispatch:
+concurrency: {group: ingest, cancel-in-progress: false}
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '20', cache: npm}
+      - run: npm ci
+      - run: npm run ingest
+        env: {FIRECRAWL_API_KEY: '${{ secrets.FIRECRAWL_API_KEY }}', EXA_API_KEY: '${{ secrets.EXA_API_KEY }}', TINYFISH_API_KEY: '${{ secrets.TINYFISH_API_KEY }}'}

@@ -1,0 +1,2 @@
+import { sourceRegistry } from "@/lib/sources/registry";
+export default function Sources(){ return <div><h1 className="text-2xl font-bold">Source Registry</h1><div className="mt-4 grid gap-3 md:grid-cols-2">{sourceRegistry.map(s=><div key={s.slug} className="rounded border bg-white p-3"><p className="font-medium">{s.name}</p><p className="text-xs">{s.publisher} · {s.jurisdiction} · {s.tier} · adapter: {s.adapter}</p><a className="text-xs text-teal-700" href={s.baseUrl}>{s.baseUrl}</a></div>)}</div></div>; }

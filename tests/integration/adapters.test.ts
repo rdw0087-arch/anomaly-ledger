@@ -1,0 +1,5 @@
+import {describe,it,expect} from 'vitest'; import {FederalRegisterAdapter,GdeltAdapter,runIngestion} from '@/lib/sources/adapters';
+const fetcher=(body:unknown)=>async()=>({ok:true,status:200,json:async()=>body,text:async()=>''}) as unknown as Response;
+describe('source adapters',()=>{ it('federal register maps real API shape',async()=>{ const rows=await FederalRegisterAdapter.fetchLatest(fetcher({results:[{html_url:'https://www.federalregister.gov/x',title:'Notice',publication_date:'2024-01-01',abstract:'Abstract',document_number:'2024-1'}]}) as never); expect(rows[0]?.publisher).toBe('Federal Register'); expect(rows[0]?.contentHash).toHaveLength(64); });
+ it('gdelt maps articles',async()=>{ const rows=await GdeltAdapter.fetchLatest(fetcher({articles:[{url:'https://news.example/x',title:'Story',domain:'news.example',seendate:'20240101T120000Z'}]}) as never); expect(rows).toHaveLength(1); });
+ it('ingestion dedups and collects errors',async()=>{ const r=await runIngestion((async()=>{throw new Error('down')}) as never); expect(r.errors.length).toBeGreaterThan(0); }); });

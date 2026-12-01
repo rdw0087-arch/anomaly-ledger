@@ -1,0 +1,6 @@
+import {describe,it,expect,vi} from 'vitest'; import {FirecrawlAdapter} from '@/lib/providers/firecrawl'; import {ExaAdapter} from '@/lib/providers/exa'; import {TinyFishAdapter} from '@/lib/providers/tinyfish';
+const json=(body:unknown)=>async()=>({ok:true,status:200,json:async()=>body}) as unknown as Response;
+describe('providers',()=>{ it('firecrawl scrape parses markdown',async()=>{ const a=new FirecrawlAdapter('k', json({data:{markdown:'# Hi',metadata:{title:'T'}}}) as never); const r=await a.scrape('https://example.gov/x'); expect(r.markdown).toContain('Hi'); expect(r.provider).toBe('firecrawl'); });
+ it('exa search parses results',async()=>{ const a=new ExaAdapter('k', json({results:[{url:'https://a.gov/1',title:'One',highlights:['h']}]}) as never); const r=await a.search('UAP'); expect(r[0]?.title).toBe('One'); });
+ it('tinyfish search parses results',async()=>{ const a=new TinyFishAdapter('k', json({results:[{url:'https://a.gov/1',title:'One'}]}) as never); const r=await a.search('UAP'); expect(r).toHaveLength(1); });
+ it('disabled providers throw a clear error, never fabricate',async()=>{ await expect(new ExaAdapter('',fetch).search('x')).rejects.toThrow('EXA_API_KEY'); }); });

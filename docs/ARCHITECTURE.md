@@ -1,0 +1,2 @@
+# Architecture
+Next.js 14 App Router (UI + API routes) → lib domain (evidence, hash, providers, sources) → Prisma/Supabase Postgres. Providers are adapters behind a common interface (enable/disable/replace/rate-limit via env + registry). Ingestion: source adapter → normalize (RecordSchema) → hash/dedup → version compare → review queue → publish with tier/status. Scheduler: GitHub Actions adapters in .github/workflows, replaceable with any cron hitting POST /api/ingest with INGEST_SECRET.
