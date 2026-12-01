@@ -1,4 +1,12 @@
-# HANDOFF — Anomaly Ledger v1.0.0
+# HANDOFF — Anomaly Ledger v0.1.0-scaffold
+
+## Claude review adoption (2026-12-01, Dean-approved)
+Claude (sonnet-4-6) returned NO-GO on "production-ready"; Dean adopted fixes 2-5 + relabel:
+- (2) Corroboration fixed: dedupe by contentHash, one unit per publisher, shared wireSource counts once; regression tests for wire copy (50 outlets = 1 unit), same-publisher corrections, and shared wire source.
+- (3) GET /api/ingest now requires the INGEST_SECRET header when configured, same as POST.
+- (4) Playwright is in the CI gate.
+- (5) Evidence-tier / claim-status implementation state documented in README.
+- Relabelled: package version 0.1.0, status "scaffold" — production-ready requires Postgres wire-up + Supabase provisioning + deploy (below).
 
 ## Completed
 - Next.js 14 App Router, strict TypeScript, Tailwind, ESLint/Prettier clean, production build passes (13 routes).

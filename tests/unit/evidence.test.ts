@@ -3,4 +3,8 @@ describe('evidence rules',()=>{ it('repetition is not corroboration',()=>{ const
  it('distinct publishers+hashes corroborate',()=>{ expect(deriveStatus([{publisher:'A',contentHash:'x'},{publisher:'B',contentHash:'y'}])).toBe('CORROBORATED'); });
  it('hash is stable sha256',()=>{ expect(contentHash('hello')).toBe(contentHash('hello')); expect(contentHash('hello')).toHaveLength(64); });
  it('dedup by url normalization and hash',()=>{ expect(normalizeUrl('https://a.gov/x?utm_source=y#z')).toBe('https://a.gov/x'); expect(isDuplicate({canonicalUrl:'https://a.gov/x',contentHash:'1'},{canonicalUrl:'https://a.gov/x?utm_source=q',contentHash:'2'})).toBe(true); });
+ it('wire copy republished by many outlets counts once',()=>{ const wire=Array.from({length:50},(_,i)=>({publisher:`Outlet${i}`,contentHash:'same'})); expect(independentCorroboration(wire)).toBe(1); expect(deriveStatus(wire)).toBe('DOCUMENTED'); });
+ it('same publisher correction does not add a unit',()=>{ expect(independentCorroboration([{publisher:'A',contentHash:'v1'},{publisher:'A',contentHash:'v2'}])).toBe(1); });
+ it('shared wire source counts once even with edited copies',()=>{ expect(independentCorroboration([{publisher:'A',contentHash:'x',wireSource:'AP'},{publisher:'B',contentHash:'y',wireSource:'AP'}])).toBe(1); });
+ it('two independent origins corroborate',()=>{ expect(deriveStatus([{publisher:'A',contentHash:'x'},{publisher:'B',contentHash:'y'}])).toBe('CORROBORATED'); });
  it('diff summary',()=>{ expect(diffSummary('a b','a b')).toContain('No content'); expect(diffSummary('a b','a c d')).toContain('Changed'); }); });

@@ -10,15 +10,26 @@ export const RecordSchema = z.object({
   publishedAt: z.string().datetime().optional().nullable(), retrievedAt: z.string().datetime(),
   language: z.string().default("en"), jurisdiction: z.string().default("US"),
   tier: z.enum(EvidenceTiers), contentHash: z.string().min(16), fileHash: z.string().optional().nullable(),
-  citationLocator: z.string().optional().nullable(), parserVersion: z.string().default("1.0.0"),
+  citationLocator: z.string().optional().nullable(), wireSource: z.string().optional().nullable(), parserVersion: z.string().default("1.0.0"),
   content: z.string().optional(), summary: z.string().optional(),
 });
 export type LedgerRecord = z.infer<typeof RecordSchema>;
-/** Repetition is NOT corroboration: only distinct publishers with distinct content hashes count. */
-export function independentCorroboration(records: Pick<LedgerRecord,"publisher"|"contentHash">[]): number {
-  return new Set(records.map(r=>`${r.publisher}::${r.contentHash}`)).size;
+export interface CorroborationInput { publisher: string; contentHash: string; wireSource?: string | null }
+/**
+ * Repetition is NOT corroboration (Claude review 2026-12-01, adopted):
+ * - Identical content (same contentHash) counts ONCE, however many publishers republish it (wire/syndication copy).
+ * - One publisher contributes at most ONE unit, however many versions/corrections it publishes.
+ * - Records sharing a declared wire/origin source (wireSource, e.g. "AP" / "Reuters") count as ONE unit.
+ * A unit is therefore an independent editorial origin with unique content.
+ */
+export function independentCorroboration(records: CorroborationInput[]): number {
+  const byHash = new Map<string, CorroborationInput>();
+  for (const r of records) if (!byHash.has(r.contentHash)) byHash.set(r.contentHash, r);
+  const units = new Set<string>();
+  for (const r of byHash.values()) units.add(r.wireSource ? `wire:${r.wireSource}` : `publisher:${r.publisher}`);
+  return units.size;
 }
-export function deriveStatus(records: Pick<LedgerRecord,"publisher"|"contentHash">[], contested=false): ClaimStatus {
+export function deriveStatus(records: CorroborationInput[], contested=false): ClaimStatus {
   const n = independentCorroboration(records);
   if (contested && n>=2) return "CONTESTED";
   if (n>=2) return "CORROBORATED";
