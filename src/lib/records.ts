@@ -8,9 +8,24 @@ export function dbConfigured(): boolean {
   return u.startsWith("postgresql://") && !u.includes("example") && !u.includes("password@localhost");
 }
 
-/** DB-first records. Falls back to synthetic seed data when no database is configured or reachable. */
+/** Public-read path via Supabase PostgREST (anon key, RLS public-read, schema anomaly_ledger).
+ * Lets a hosted deployment serve live data with only NEXT_PUBLIC_* env vars — no DB password needed for reads. */
+export async function getDocumentsViaRest(): Promise<Doc[] | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon || url.includes("example.supabase.co") || anon.length < 20) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/Document?select=id,title,publisher,canonicalUrl,publishedAt,retrievedAt,language,jurisdiction,tier,contentHash,citationLocator,summary&order=publishedAt.desc&limit=200`, { headers: { apikey: anon, Authorization: `Bearer ${anon}`, "Accept-Profile": "anomaly_ledger" }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const rows: Record<string, string | null>[] = await res.json();
+    if (!rows.length) return null;
+    return rows.map(r => ({ id: r.id ?? "", title: r.title ?? "", publisher: r.publisher ?? "", canonicalUrl: r.canonicalUrl ?? "", publishedAt: (r.publishedAt ?? r.retrievedAt ?? "").slice(0, 10), retrievedAt: (r.retrievedAt ?? "").slice(0, 10), language: r.language ?? "en", jurisdiction: r.jurisdiction ?? "US", tier: (r.tier ?? "PRIMARY_OFFICIAL_RECORD") as Doc["tier"], status: "DOCUMENTED" as Doc["status"], summary: r.summary ?? "", contentHash: r.contentHash ?? "", citationLocator: r.citationLocator ?? r.canonicalUrl ?? "" }));
+  } catch { return null; }
+}
+
+/** DB-first records: Prisma when a DB connection is configured, else Supabase REST public read,
+ * else synthetic seed data (always labelled). */
 export async function getDocuments(): Promise<{ docs: Doc[]; source: "database" | "synthetic-fallback" }> {
-  if (!dbConfigured()) return { docs: syntheticDocs, source: "synthetic-fallback" };
+  if (!dbConfigured()) { const rest = await getDocumentsViaRest(); if (rest) return { docs: rest, source: "database" }; return { docs: syntheticDocs, source: "synthetic-fallback" }; }
   try {
     const rows = await prisma.document.findMany({ orderBy: [{ publishedAt: "desc" }], include: { claims: { take: 1 } }, take: 200 });
     if (rows.length === 0) return { docs: syntheticDocs, source: "synthetic-fallback" };

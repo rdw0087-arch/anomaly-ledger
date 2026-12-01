@@ -1,5 +1,9 @@
 # HANDOFF — Anomaly Ledger v0.1.0-scaffold
 
+## HOSTED DATABASE LIVE (2026-12-01, Dean: "handle all of it")
+- pythia project (xkaqvepajlcmsiaqzujn): schema anomaly_ledger created, exposed via Data API (4 of 4 schemas exposed), tables+RLS+seed applied via SQL Editor (supabase/anomaly_ledger_apply.sql). Verified: sources=17, documents=3; RLS enabled on Source/Document/Claim/Brief; grants refreshed after DDL.
+- App gained a PostgREST public-read path (anon key + Accept-Profile header) so the hosted site serves live data without the DB password. Ingestion writes still need DATABASE_URL (pythia DB password) — not yet wired.
+
 ## Live provider proof + pythia schema packet (2026-12-01, Claude-sequence, Dean-approved)
 - LIVE PROVIDERS (via Muse's connector routes, keys never extracted): Exa search HTTP 200 — top result the real AARO FY24 Consolidated Annual Report on UAP (media.defense.gov PDF, author OSD); TinyFish search HTTP 200 — found the FY25 AARO report on aaro.mil; Firecrawl scrape of aaro.mil returned clean main content.
 - ROUND-TRIP PROVEN: the real Exa FY24 record (7,498 chars of report highlights) was fed through the app's own persistDocuments into a real Postgres: inserted=1, repeat=unchanged, changed content=updated, DB row verified with 2 DocumentVersions.

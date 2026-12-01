@@ -35,6 +35,5 @@ in the **pythia** project (ref `xkaqvepajlcmsiaqzujn`). NOT musicforge-rights-pr
 ## Status
 - [x] Bootstrap SQL + runbook prepared (this packet)
 - [x] Live provider round-trip proven locally (Exa/Firecrawl/TinyFish live; real AARO FY24 record persisted with version history)
-- [ ] Dean dashboard steps 1–2
-- [ ] Env + migrate + seed against pythia
+- [x] APPLIED LIVE 2026-12-01 (Dean: "handle all of it"): schema created + exposed (4 of 4 schemas) in pythia via dashboard; tables/RLS/seed applied via SQL Editor from supabase/anomaly_ledger_apply.sql — verified sources=17, documents=3, RLS on Source/Document/Claim/Brief; grants refreshed post-DDL. Public reads work via PostgREST with the anon key (Accept-Profile: anomaly_ledger); the app has a REST read path (src/lib/records.ts getDocumentsViaRest) so the public site needs no DB password. Prisma/DATABASE_URL remains the path for ingestion writes (needs the pythia DB password, set by Dean — not yet wired).
 - [ ] Netlify deploy + health check
