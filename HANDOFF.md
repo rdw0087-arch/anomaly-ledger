@@ -1,5 +1,10 @@
 # HANDOFF — Anomaly Ledger v0.1.0-scaffold
 
+## REFRESH 2026-12-12
+- Verified live: repo main at 5c04d2c; pythia anomaly_ledger schema still serving (REST read returns the 3 seed documents); scheduled GitHub workflows (briefs, discovery) running green (no-op without provider/DB secrets in Actions).
+- ONLY OPEN ITEM: Netlify deploy. Blocked 2026-12-01 at sign-in: saved GitHub login rejected by GitHub; Google 2-step security-code session expired before Dean completed it. Retry needs Dean present to enter the Google security code promptly (Gmail/Google app → profile → Manage Google Account → Security → Security code), or a Netlify PAT via secure entry.
+- REPOS.md corrected 2026-12-12 (it still said dashboard steps were pending; they completed 2026-12-01).
+
 ## HOSTED DATABASE LIVE (2026-12-01, Dean: "handle all of it")
 - pythia project (xkaqvepajlcmsiaqzujn): schema anomaly_ledger created, exposed via Data API (4 of 4 schemas exposed), tables+RLS+seed applied via SQL Editor (supabase/anomaly_ledger_apply.sql). Verified: sources=17, documents=3; RLS enabled on Source/Document/Claim/Brief; grants refreshed after DDL.
 - App gained a PostgREST public-read path (anon key + Accept-Profile header) so the hosted site serves live data without the DB password. Ingestion writes still need DATABASE_URL (pythia DB password) — not yet wired.
