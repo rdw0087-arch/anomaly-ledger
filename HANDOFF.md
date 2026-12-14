@@ -1,5 +1,11 @@
 # HANDOFF — Anomaly Ledger v0.1.0-scaffold
 
+## REFRESH 2026-12-14 (Dean: refresh + KB sync + Claude recommendation review)
+- Architecture ruling (Dean, 2026-12-12; Brain claim DEC-ANOMALY-001): Anomaly Ledger is NOT part of the main MusicForge architecture — separate lane, finish the deploy, then park it (no features, no build time) until it earns attention. Connection to the main line is method only (hash everything; repetition ≠ corroboration).
+- Verified 2026-12-14: repo main a9bc30d, unchanged since 2026-12-12; scheduled workflows green (no-ops without secrets); pythia anomaly_ledger schema serving (REST 200).
+- Netlify deploy STILL not done and now confirmed un-created: anomaly-ledger.netlify.app returns Netlify "site not found". The 2026-12-12 retry stalled at the Google password step (Dean was to take over the live tab and hand back) and the browser window closed before completion. Retry still needs Dean present at the sign-in step, or a Netlify PAT via secure entry.
+- Open design item (Dean, 2026-12-13): no login / no lead capture anywhere. Recommendation on file, Dean's pick pending: keep public read open (evidence credibility), add brief-subscription email capture on top; reviewer auth later via Supabase Auth.
+
 ## REFRESH 2026-12-12
 - Verified live: repo main at 5c04d2c; pythia anomaly_ledger schema still serving (REST read returns the 3 seed documents); scheduled GitHub workflows (briefs, discovery) running green (no-op without provider/DB secrets in Actions).
 - ONLY OPEN ITEM: Netlify deploy. Blocked 2026-12-01 at sign-in: saved GitHub login rejected by GitHub; Google 2-step security-code session expired before Dean completed it. Retry needs Dean present to enter the Google security code promptly (Gmail/Google app → profile → Manage Google Account → Security → Security code), or a Netlify PAT via secure entry.
